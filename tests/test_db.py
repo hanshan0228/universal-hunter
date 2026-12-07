@@ -53,6 +53,12 @@ class TestUniversalHunterDB(unittest.TestCase):
         self.assertIsNotNone(r2)
         self.assertEqual(r2["target_user"], "user_b")
         self.assertEqual(r2["routing_mode"], "profile_only")
+
+        # 3. Multi-hook direct link routing support
+        hunter_db.log_interaction("tiktok_agency", "reddit", 1, "https://reddit.com/post_multi", "reply", "snippet dual", "user_c", "multi_hook")
+        r3 = conn.execute("SELECT * FROM interactions WHERE niche='tiktok_agency'").fetchone()
+        self.assertIsNotNone(r3)
+        self.assertEqual(r3["routing_mode"], "multi_hook")
         conn.close()
 
     def test_check_karma_gate(self):
