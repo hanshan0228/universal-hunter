@@ -1,110 +1,79 @@
-# Universal Hunter 🛡️
+# Universal Hunter v2.0 🛡️
 
-> **Multi-Niche Stealth Traffic Hunter & High-Conversion Community Growth Sniper**  
-> 专为高风控对抗平台（Reddit、𝕏、垂直论坛）设计的特战级社媒截流与流量增长框架。
+> **Multi-Niche Stealth Traffic Hunter, Batch Lead Radar & Barnacle SEO Sniper**  
+> 专为高风控对抗平台（Reddit、𝕏、垂直论坛）设计的自包含 Agentic 社媒获客与联盟转化框架。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-brightgreen.svg)](https://www.python.org/)
-[![Anti-Ban: Bio-Routing](https://img.shields.io/badge/Anti--Ban-Bio--Routing-purple.svg)](#)
+[![Anti-Ban: v2.0](https://img.shields.io/badge/Anti--Ban-v2.0-purple.svg)](#)
 
 ---
 
-## 🌟 核心理念 (Core Philosophy)
+## 🌟 v2.0 核心能力升级
 
-传统的批量群发脚本在 2026 年的高对抗平台早已失效。`Universal Hunter` 采用**真人级伪装与特种作战打法**：
-
-1. **80% 侦查 (Scout) + 20% 狙击 (Sniper)**：
-   - 80% 的时间在真实滚动、阅读、随机点赞，积累正常用户的行为指纹与 Trust Score。
-   - 20% 的时间针对高意向求助帖发起精准打击。
-2. **双轨隐蔽承接 (Bio-Routing + 逆向 Inbound Hook)**：
-   - 公开回帖 **100% 纯干货、0 外链、0 商业工具词、0 机械招揽**。
-   - 结尾通过自然的 Profile Hook 引导至个人主页置顶帖，或抛出高价值资产（如官方对比表/开户清单）引导客户**主动发起私信 (Inbound DM)**。
-   - 逆向私信零封号风险，1v1 聊单转化率高达 30%~50%，并在置顶帖中配备高客单 Telegram VIP 咨询通道。
-3. **5 大金矿商业意图研判 (Commercial Intent Archetypes)**：
-   - 替代弃用 (Alternative)、选型对比 (VS / Whitelist)、真实口碑 (Review)、折扣与补贴防线 (Spend Match $200-$6k)、痛点排查 (Billing/Bans)。
-   - 优先狙击 Intent Score ≥ 80 的高价值买家贴，单账号每日配额绝不浪费。
-4. **物理 DOM 现场排查 (Physical DOM Scan)**：
-   - 打开页面后自动检查自己账号是否已在评论区、同类竞争对手或目标链接是否已露出，见缝插针，绝不盲目撞车。
-5. **代码级 Jaccard 反聚类查重**：
-   - 发帖前自动计算与最近 30 条回复的 Token 相似度，超过 50% 强制重写，彻底杜绝平台 SimHash 算法聚类打包封号。
-6. **多项目原生隔离 (Multi-Niche Architecture)**：
-   - 每个项目（Niche）拥有独立的配置文件、词库、每日配额与历史查重记录，互不干扰。
-
----
-
-## 🎛️ 5 大流量路由转化模式 (Selectable Conversion Modes)
-
-用户或 Agent 可在任务启动时显式指定模式，或在各 Niche 的 `config.md` 中配置 `routing_mode`：
-
-1. **`direct_link`（崔晃晃直出链接模式）**：公开回复直接附带落地页链接（带 FTC 合规披露）。适合楼主明确求链接、宽松版块或私信对话。
-2. **`bio_routing`（Profile 隐形穿透模式）**：公域 100% 专家干货、0 外链，随性挂 Profile Hook 引导至主页置顶帖承接落地页与 Telegram VIP。
-3. **`inbound_dm`（逆向私信 1v1 攻坚模式）**：公域抛出 20% 资产缺口邀请私信，受邀后启动 3 轮心智聊单流（破冰交付 ➔ 场景实测 ➔ 落地逼单）与异议化解。转化率高达 30%~50%，高客单首选。
-4. **`brand_search`（品牌搜索心智占坑模式）**：0 外链、0 主页诱导，自然嵌入品牌/工具名，引导主动在 Google 搜索，彻底免疫 𝕏/Reddit 算法外链降权，反哺品牌词 SEO。
-5. **`adaptive`（智能自适应模式 - 默认）**：根据帖子求助意图、目标版块风控、账号 Karma 门槛与平台外链策略，自动动态决策上述最优模式。
+1. **免 Key 批量商机雷达 (`scripts/radar.py`)**：无需 Reddit API Key，直接并发抓取 Subreddit 与关键词 Atom RSS，批量筛选入库。
+2. **藤壶 SEO 首页讨论帖挖掘 (`scripts/barnacle.py`)**：抓取 SERP 首页高流量 Reddit 讨论帖，探测是否锁帖/归档并按机会分排序入库，回一条吃长期搜索复利。
+3. **真买家意图硬门禁 (`scripts/intent_filter.py`)**：按 5 大商业意图打分（0–100），自动一票否决科普对比串、自推广告和负向噪音，杜绝凑数回复。
+4. **代码级风控状态机 (`scripts/db.py`)**：
+   - 平台级日限与冷却门禁（𝕏：5/天、60 分钟间隔；Reddit：8/天、45 分钟间隔）；
+   - 滚动外链比守卫（`<= 20%`）与 𝕏 连续外链自动降级为 `brand_search`；
+   - 账号成熟度分级（`COLD` / `WARMING` / `MATURE`）、Jaccard 反聚类（`< 50%`）、拟真降质（`humanize`）、Bio 校验、游客存活巡检与养号模式。
+5. **浏览器执行规范对齐 `ego-browser`**：真实已登录 Chromium 会话执行 80% 养号 + 20% 狙击，遇验证自动 `handOff()` 交给人工。
 
 ---
 
 ## 📂 项目结构
 
-```
+```text
 universal-hunter/
-├── SKILL.md                          # 核心工作流与特种兵行动准则 (Agent Skill)
+├── SKILL.md                          # 核心工作流与 v2.0 行动准则 (Agent Skill)
+├── README.md                         # 项目文档
 ├── scripts/
-│   └── db.py                         # 多项目 SQLite、Jaccard 去重、Karma 门禁引擎
+│   ├── db.py                         # SQLite 多项目引擎、线索队列、频控/外链守卫与统一 CLI
+│   ├── intent_filter.py              # 真买家意图打分与科普/自推拦截门禁
+│   ├── radar.py                      # 免 API Key Reddit RSS 批量商机雷达
+│   ├── barnacle.py                   # 藤壶 SEO 首页讨论帖挖掘与健康探针
+│   ├── humanize.py                   # 动态拟真降质与 AI 招揽尾句清理
+│   ├── bio_checker.py                # 个人主页 Bio 承接就绪校验
+│   ├── visibility.py                 # 游客态 DOM 评论存活巡检
+│   └── warming.py                    # 低风险通用社区养号引擎
 ├── niches/                           # 独立项目配置空间
+│   ├── beehiiv_x/                    # Beehiiv Newsletter 𝕏 平台转化配置
 │   ├── tiktok_agency/                # TikTok 海外代理户与 Spend Match 项目
-│   │   └── config.md
 │   ├── fairway_fort/                 # 高尔夫球车 LSV 合规与 VIN 查号项目
-│   │   └── config.md
 │   └── justmysocks/                  # 高速 CN2 GIA 网络节点服务项目
-│       └── config.md
-├── references/
-│   ├── anti_ban_rules.md             # 2026 最新平台反作弊机制与避坑指引
-│   ├── dm_funnel_playbook.md         # 1v1 私信 3 轮攻坚心智流与 4 大异议抗拒化解库
-│   ├── warmup_guide.md               # 养号与 Karma 爬坡阶段操作手册
-│   └── templates/
-│       └── config_template.md        # 新项目一键创建模板
+├── references/                       # 反风控手册、私信话术、养号指南与配置模板
+├── tests/
+│   └── test_db.py                    # 全模块单元测试
 └── data/
     └── .gitkeep                      # 运行时 SQLite 数据库目录 (history.db)
 ```
 
 ---
 
-## 🚀 快速上手
-
-### 1. 命令行直接调用 (CLI)
+## 🚀 快速上手 (CLI)
 
 ```bash
-# 查看指定 Niche 今日配额与回复统计
-python3 scripts/db.py stats tiktok_agency
+# 1. 检查平台频控与小时冷却
+python3 scripts/db.py check_rate_limit beehiiv_x x
 
-# 检查关键词在过去 24 小时内是否使用过
-python3 scripts/db.py check_keyword "tiktok agency account" tiktok_agency
+# 2. 对候选帖执行真买家意图打分（拦截科普串/自推帖）
+python3 scripts/db.py score_intent "What is the best newsletter platform? Is Mailchimp still worth it?" "" x
 
-# 记录选定关键词
-python3 scripts/db.py log_keyword "tiktok agency account" tiktok_agency
+# 3. 免 Key 批量扫 Reddit 商机并写入 leads 表
+python3 scripts/db.py radar beehiiv_x "Newsletters,Substack" "substack alternative,beehiiv vs" 15
 
-# 检查回复内容是否与历史内容相似度过高 (>50% 触发反聚类保护)
-python3 scripts/db.py check_similarity "Your proposed reply text..." tiktok_agency
+# 4. 挖 Google/SERP 首页高流量藤壶讨论帖并入队
+python3 scripts/db.py barnacle "substack vs beehiiv" beehiiv_x 10
 
-# 检查账号 Karma 是否达到目标版块安全门禁
-python3 scripts/db.py check_karma 65 tiktokads
+# 5. 查看待打高分线索队列
+python3 scripts/db.py leads beehiiv_x new 10
+
+# 6. 校验外链比例与 𝕏 连续外链守卫 / 拟真降质 / Jaccard 相似度
+python3 scripts/db.py check_link_ratio beehiiv_x x 0.20 10 "Your draft reply..."
+python3 scripts/db.py humanize "Your draft reply..."
+python3 scripts/db.py check_similarity "Your finalized reply..." beehiiv_x
 ```
-
-### 2. 作为 Agent Skill 使用
-
-在支持 OpenCode / Claude Code / Codex 的环境中，直接唤起：
-> *"使用 `$universal-hunter`，执行一轮 TikTok 代理户获客任务"*
-
-系统将自动加载 `niches/tiktok_agency/config.md`，执行 80% 闲逛、DOM 查重、Jaccard 校验、以及 Bio-Routing 精准跟帖。
-
----
-
-## 🎯 预置 Niche 示例：TikTok 代理户与返佣
-
-* **目标受众**：面临个人户 $50/天限额、频繁被误封、虚拟卡拒付、寻找官方返佣（Spend Match）的跨境卖家与 Media Buyer。
-* **承接策略**：回帖纯粹拆解企业户白名单机制，引导查看主页置顶：`https://adgrowth-lab.github.io/`。
-* **词库规模**：64 个自然长尾词，分级覆盖 Tier 1 (显性找户)、Tier 2 (封号痛点)、Tier 3 (投放起量)。
 
 ---
 
