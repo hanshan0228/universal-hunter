@@ -95,6 +95,8 @@ description: Multi-niche stealth traffic hunter and community growth sniper (v2.
 
 | 能力 | 命令示例 | 说明 |
 |---|---|---|
+| **一键配置驱动猎手** | `python3 scripts/db.py hunt <niche> [limit] [--no-barnacle] [--no-hn]` | 自动读 `config.md`：查频控 ➔ Reddit RSS + HN Algolia + 藤壶 SEO ➔ 入队输出 Top 线索 |
+| **查看解析后配置** | `python3 scripts/db.py show_config <niche>` | 检查 `config.md` 自动解析出的社区、关键词、负向词与路由模式 |
 | **配额与冷却门禁** | `python3 scripts/db.py check_rate_limit <niche> <platform>` | 校验日限（𝕏=5/Reddit=8）与小时级冷却间隔 |
 | **账号成熟度** | `python3 scripts/db.py check_maturity <karma>` | 返回 COLD/WARMING/MATURE 外链权限 |
 | **批量商机雷达** | `python3 scripts/db.py radar <niche> "<subs_csv>" "<kws_csv>" [limit]` | 免 Key 扫 Reddit RSS + 意图过滤 + 入队 `leads` |
@@ -115,20 +117,14 @@ description: Multi-niche stealth traffic hunter and community growth sniper (v2.
 [Phase 1: 门禁与雷达入队] ──> [Phase 2: 80% 侦查闲逛] ──> [Phase 3: 20% 严选狙击] ──> [Phase 4: 撤离与存活巡检]
 ```
 
-### Phase 1: 门禁核验与线索批量扫池
-1. **确认项目**：加载 `niches/<niche_id>/config.md`。
-2. **代码级配额与冷却检查**：
+### Phase 1: 一键配置驱动扫池与门禁核验
+1. **一键拉取高分线索池（推荐直接用 `hunt`，自动读取 `niches/<niche_id>/config.md`）**：
    ```bash
-   python3 scripts/db.py check_rate_limit beehiiv_x x
+   python3 scripts/db.py hunt beehiiv_x 10
    ```
-   *若 `allowed: false`（达日限或冷却未满），本轮强制转入 **纯私信巡检 + Scout 养号模式**，严禁公域发帖！*
-3. **批量拉取待打线索（Reddit / 通用社区优先执行）**：
-   ```bash
-   python3 scripts/db.py radar tiktok_agency "tiktokads,dropship" "tiktok ad account banned" 15
-   python3 scripts/db.py barnacle "tiktok ad account suspended" tiktok_agency 10
-   python3 scripts/db.py leads tiktok_agency new 10
-   ```
-4. **关键词轮询**：用 `db.py check_keyword` + `log_keyword` 确保 24 小时内不重复搜索同一词。
+   *自动执行：解析 `config.md` ➔ 代码级日限与冷却检查（`check_rate_limit`）➔ 挑选 24h 未使用关键词 ➔ Reddit RSS + Hacker News Algolia 双源零 Key 雷达 ➔ 藤壶 SEO 首页讨论帖挖掘 ➔ 输出按机会分降序的 Top 待打线索！*
+   *若返回 `rate_limit.allowed: false`（达日限或冷却未满），本轮强制转入 **纯私信巡检 + Scout 养号模式**，严禁公域发帖！*
+2. **关键词手动轮询（如在浏览器单独追加检索时）**：用 `db.py check_keyword` + `log_keyword` 确保 24 小时内不重复搜索同一词。
 
 ### Phase 2: 侦查模式 (Scout Mode - 80% Time via `ego-browser`)
 1. **滚动浏览与随机点赞**：在目标平台复用 `p1` 滚动浏览（`page.mouse.wheel()`），对 1~2 条真实优质帖点赞（`page.click(..., { label })`），累积真实人类行为指纹。

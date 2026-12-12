@@ -128,7 +128,13 @@ def init_db():
 def clean_url_str(url):
     if not url:
         return ""
-    return url.strip().split('?')[0].split('#')[0].rstrip('/')
+    raw = url.strip()
+    m_hn = re.match(r"^(https?://news\.ycombinator\.com/item)\?([^#]+)", raw, re.I)
+    if m_hn:
+        m_id = re.search(r"(?:^|&)id=(\d+)", m_hn.group(2))
+        if m_id:
+            return f"{m_hn.group(1)}?id={m_id.group(1)}"
+    return raw.split('?')[0].split('#')[0].rstrip('/')
 
 
 def stats(niche=None):
@@ -736,6 +742,31 @@ if __name__ == '__main__':
         niche = sys.argv[3] if len(sys.argv) >= 4 else 'default'
         lim = int(sys.argv[4]) if len(sys.argv) >= 5 else 10
         print(json.dumps(hunt_barnacle(kw, niche=niche, max_results=lim), ensure_ascii=False, indent=2))
+    elif cmd == 'show_config' and len(sys.argv) >= 3:
+        try:
+            from scripts.radar import load_niche_config
+        except ImportError:
+            from radar import load_niche_config
+        print(json.dumps(load_niche_config(sys.argv[2]), ensure_ascii=False, indent=2))
+    elif cmd == 'hunt' and len(sys.argv) >= 3:
+        try:
+            from scripts.radar import run_hunt
+        except ImportError:
+            from radar import run_hunt
+        niche = sys.argv[2]
+        flags = set(sys.argv[3:])
+        lim = 10
+        for arg in sys.argv[3:]:
+            if not arg.startswith("--") and arg.isdigit():
+                lim = int(arg)
+                break
+        res = run_hunt(
+            niche_id=niche,
+            limit=lim,
+            include_barnacle="--no-barnacle" not in flags,
+            include_hn="--no-hn" not in flags,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
     elif cmd == 'leads' and len(sys.argv) >= 3:
         niche = sys.argv[2]
         st = sys.argv[3] if len(sys.argv) >= 4 else 'new'

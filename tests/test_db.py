@@ -39,6 +39,10 @@ class TestUniversalHunterDB(unittest.TestCase):
             hunter_db.clean_url_str("https://reddit.com/r/tiktokads/comments/123/title/?utm_source=share#cmt_456/"),
             "https://reddit.com/r/tiktokads/comments/123/title"
         )
+        self.assertEqual(
+            hunter_db.clean_url_str("https://news.ycombinator.com/item?id=44001122"),
+            "https://news.ycombinator.com/item?id=44001122"
+        )
         self.assertEqual(hunter_db.clean_url_str(""), "")
 
     def test_log_interaction_arg_parsing_and_isolation(self):
@@ -246,6 +250,15 @@ class TestUniversalHunterDB(unittest.TestCase):
         self.assertGreaterEqual(v_buyer["intent_score"], 60)
         self.assertIn(v_buyer["recommended_mode"], ("bio_routing", "inbound_dm"))
 
+        # Reject off-topic post when required_terms provided
+        v_off = score_post(
+            "Ask HN: What are you using for an IDE these days? Looking for a Cursor alternative.",
+            platform="hackernews",
+            required_terms=["substack", "beehiiv", "newsletter"],
+        )
+        self.assertFalse(v_off["qualified"])
+        self.assertEqual(v_off["rejected_reason"], "off_topic")
+
     def test_rate_limit_cooldown_and_daily_cap(self):
         # Empty DB -> allowed
         res0 = hunter_db.check_rate_limit("beehiiv_x", "x", emit=False)
@@ -398,6 +411,133 @@ class TestUniversalHunterDB(unittest.TestCase):
         self.assertEqual(res["skipped_count"], 1)
         self.assertEqual(res["targets"][0]["url"], "https://www.reddit.com/r/Newsletters/comments/live111/substack_vs_beehiiv")
         self.assertEqual(res["targets"][0]["health_status"], "ACTIVE")
+
+    def test_load_niche_config_all_niches(self):
+        from scripts.radar import load_niche_config
+
+        bx = load_niche_config("beehiiv_x")
+        self.assertTrue(bx["exists"])
+        self.assertEqual(bx["target_platform"], "x")
+        self.assertEqual(bx["max_daily_limit"], 5)
+        self.assertIn("newsletter", bx["target_subreddits"])
+        self.assertIn("beehiiv", bx["topic_terms"])
+        self.assertIn("substack alternative", bx["keywords_flat"])
+        self.assertIn("hiring", bx["negative_keywords"])
+
+        ta = load_niche_config("tiktok_agency")
+        self.assertTrue(ta["exists"])
+        self.assertEqual(ta["routing_mode"], "adaptive")
+        self.assertIn("tiktokads", ta["target_subreddits"])
+        self.assertIn("tiktok agency account", ta["keywords_flat"])
+        self.assertIn("adblock", ta["negative_keywords"])
+
+        ff = load_niche_config("fairway_fort")
+        self.assertTrue(ff["exists"])
+        self.assertIn("golfcarts", ff["target_subreddits"])
+        self.assertIn("golf cart vin lookup", ff["keywords_flat"])
+
+        jms = load_niche_config("justmysocks")
+        self.assertTrue(jms["exists"])
+        self.assertIn("dumbclub", jms["target_subreddits"])
+        self.assertIn("best vpn for china", jms["keywords_flat"])
+
+        missing = load_niche_config("nonexistent_niche")
+        self.assertFalse(missing["exists"])
+
+    @patch("urllib.request.urlopen")
+    def test_hackernews_algolia_radar_integration(self, mock_urlopen):
+        from scripts.radar import scan_reddit_leads
+
+        hn_payload = json.dumps({
+            "hits": [
+                {
+                    "objectID": "44001122",
+                    "title": "Ask HN: Substack alternative without 10% fee? Which platform should I use?",
+                    "author": "indie_founder",
+                    "story_text": "Moving off Mailchimp too, pricing got too expensive for a free newsletter.",
+                    "created_at": "2026-12-08T05:00:00Z",
+                    "points": 18,
+                    "num_comments": 9,
+                },
+                {
+                    "objectID": "44001133",
+                    "title": "Show HN: I built a newsletter tool in Rust",
+                    "author": "maker_x",
+                    "story_text": "Check out my new app.",
+                    "created_at": "2026-12-08T04:00:00Z",
+                    "points": 5,
+                    "num_comments": 1,
+                },
+            ]
+        }).encode("utf-8")
+
+        atom_empty = b'<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"></feed>'
+
+        def side_effect(req, timeout=8):
+            u = req.full_url if hasattr(req, "full_url") else str(req)
+            m = MagicMock()
+            m.status = 200
+            m.read.return_value = hn_payload if "hn.algolia.com" in u else atom_empty
+            cm = MagicMock()
+            cm.__enter__.return_value = m
+            return cm
+
+        mock_urlopen.side_effect = side_effect
+
+        res = scan_reddit_leads(
+            subreddits=[],
+            keywords=["substack alternative"],
+            limit=10,
+            niche="beehiiv_hn",
+            include_hn=True,
+        )
+        self.assertEqual(res["scanned_count"], 2)
+        self.assertEqual(res["qualified_count"], 1)
+        self.assertEqual(res["leads"][0]["platform"], "hackernews")
+        self.assertEqual(res["leads"][0]["url"], "https://news.ycombinator.com/item?id=44001122")
+
+    @patch("urllib.request.urlopen")
+    def test_run_hunt_end_to_end(self, mock_urlopen):
+        from scripts.radar import run_hunt
+
+        atom_sub = b"""<?xml version="1.0" encoding="UTF-8"?>
+        <feed xmlns="http://www.w3.org/2005/Atom">
+          <entry>
+            <title>Looking for a Substack alternative or Beehiiv recommendation</title>
+            <link href="https://www.reddit.com/r/Newsletters/comments/hunt01/substack_alt/" />
+            <author><name>/u/creator1</name></author>
+            <content>Should I switch from Substack? 10% fee is hurting margins.</content>
+            <updated>2026-12-08T09:00:00Z</updated>
+          </entry>
+          <entry>
+            <title>Hiring a newsletter writer - paid job</title>
+            <link href="https://www.reddit.com/r/Newsletters/comments/hunt02/hiring/" />
+            <author><name>/u/recruiter</name></author>
+            <content>Looking to hire someone full time.</content>
+            <updated>2026-12-08T09:05:00Z</updated>
+          </entry>
+        </feed>
+        """
+        hn_empty = json.dumps({"hits": []}).encode("utf-8")
+
+        def side_effect(req, timeout=8):
+            u = req.full_url if hasattr(req, "full_url") else str(req)
+            m = MagicMock()
+            m.status = 200
+            m.read.return_value = hn_empty if "hn.algolia.com" in u else atom_sub
+            cm = MagicMock()
+            cm.__enter__.return_value = m
+            return cm
+
+        mock_urlopen.side_effect = side_effect
+
+        res = run_hunt("beehiiv_x", max_keywords=2, limit=5, include_barnacle=False, include_hn=True)
+        self.assertEqual(res["niche"], "beehiiv_x")
+        self.assertTrue(res["rate_limit"]["allowed"])
+        self.assertEqual(res["rate_limit"]["daily_limit"], 5)
+        self.assertEqual(res["radar_summary"]["qualified_count"], 1)
+        self.assertEqual(len(res["top_leads"]), 1)
+        self.assertEqual(res["top_leads"][0]["url"], "https://www.reddit.com/r/Newsletters/comments/hunt01/substack_alt")
 
 
 if __name__ == '__main__':

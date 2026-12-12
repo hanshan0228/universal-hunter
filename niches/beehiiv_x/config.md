@@ -132,6 +132,22 @@ pain_points:
 ## 🔑 关键词轮询池 (3-Tier Keyword Matrix)
 
 ```yaml
+target_subreddits:
+  - "newsletter"
+  - "Substack"
+  - "Emailmarketing"
+  - "Blogging"
+  - "Entrepreneur"
+
+topic_terms:
+  - "newsletter"
+  - "substack"
+  - "beehiiv"
+  - "mailchimp"
+  - "convertkit"
+  - "mailerlite"
+  - "ghost"
+
 keywords:
   tier_1_hot_intent:
     - "substack alternative"

@@ -11,7 +11,8 @@
 
 ## 🌟 v2.0 核心能力升级
 
-1. **免 Key 批量商机雷达 (`scripts/radar.py`)**：无需 Reddit API Key，直接并发抓取 Subreddit 与关键词 Atom RSS，批量筛选入库。
+1. **配置驱动一键扫池 (`hunt` + `show_config`)**：自动解析 `niches/<niche>/config.md` 里的社区、3 级词库与负向词，一条命令跑完频控校验、双源雷达、藤壶 SEO 与线索排序输出。
+2. **免 Key 双源商机雷达 (`scripts/radar.py`)**：无需 API Key，并发抓取 **Reddit RSS** 与 **Hacker News Algolia API**，批量筛选入库。
 2. **藤壶 SEO 首页讨论帖挖掘 (`scripts/barnacle.py`)**：抓取 SERP 首页高流量 Reddit 讨论帖，探测是否锁帖/归档并按机会分排序入库，回一条吃长期搜索复利。
 3. **真买家意图硬门禁 (`scripts/intent_filter.py`)**：按 5 大商业意图打分（0–100），自动一票否决科普对比串、自推广告和负向噪音，杜绝凑数回复。
 4. **代码级风控状态机 (`scripts/db.py`)**：
@@ -54,6 +55,12 @@ universal-hunter/
 ## 🚀 快速上手 (CLI)
 
 ```bash
+# 0. 一键配置驱动扫池（自动读 config.md -> 频控 -> Reddit RSS + HN + 藤壶 SEO -> 输出 Top 线索）
+python3 scripts/db.py hunt beehiiv_x 10
+
+# 查看配置解析结果
+python3 scripts/db.py show_config beehiiv_x
+
 # 1. 检查平台频控与小时冷却
 python3 scripts/db.py check_rate_limit beehiiv_x x
 

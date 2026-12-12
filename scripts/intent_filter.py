@@ -27,6 +27,7 @@ BUILTIN_NEGATIVE_KEYWORDS = (
 )
 
 SELF_PROMO_PATTERNS = (
+    r"(?m)^\s*show\s+hn\s*:",
     r"\bsubscribe\s+to\s+my\b",
     r"\bnew\s+issue\s+is\s+out\b",
     r"\bjust\s+published\b",
@@ -184,6 +185,7 @@ def score_post(
     negative_keywords: list[str] | None = None,
     platform: str = "reddit",
     threshold: int = 60,
+    required_terms: list[str] | None = None,
 ) -> dict:
     """
     Score a candidate post for genuine buyer intent (0-100).
@@ -201,6 +203,21 @@ def score_post(
         }
 
     lower = combined.lower()
+
+    if required_terms:
+        req_clean = [str(t).strip().lower() for t in required_terms if str(t).strip()]
+        if req_clean and not any(
+            (re.search(rf"\b{re.escape(t)}\b", lower) if len(t) <= 4 and t.isalnum() else t in lower)
+            for t in req_clean
+        ):
+            return {
+                "qualified": False,
+                "intent_score": 0,
+                "intent_type": "off_topic",
+                "signals": [],
+                "recommended_mode": "brand_search",
+                "rejected_reason": "off_topic",
+            }
 
     neg_hit = _match_negative(lower, negative_keywords)
     if neg_hit:
